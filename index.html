@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F7D46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="报价助手">
+<title>报价助手 · 手机版</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"报价助手","short_name":"报价助手","start_url":".","display":"standalone","background_color":"%23F5F6F8","theme_color":"%232F7D46"}'>
+<style>
+:root { color-scheme: light; --bg:#F5F6F8; --card:#FFFFFF; --ink:#1F2328; --muted:#5F6A75; --line:#E3E6EA; --primary:#2F7D46; --primary-ink:#FFFFFF; --soft:#EEF1F4; --ok:#237B45; --warn:#B45E08; --bad:#C2412E; --accent:#E7F3EA; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; padding:0; }
+body { background:var(--bg); color:var(--ink); font:13.5px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif; font-variant-numeric:tabular-nums; padding-bottom:70px; }
+button, input, select, textarea { font:inherit; color:inherit; }
+button { cursor:pointer; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; margin:8px 10px; padding:10px 13px; }
+.card-title { font-size:12px; color:var(--muted); letter-spacing:.08em; margin:0 0 10px; display:flex; align-items:center; justify-content:space-between; }
+.card-title b { font-size:13px; color:var(--ink); letter-spacing:0; }
+.flabel { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+.flabel:first-child { margin-top:0; }
+input[type=text], select, textarea { width:100%; min-height:44px; border:1px solid var(--line); border-radius:9px; background:var(--input,#FBFCFD); padding:7px 11px; font-size:13.5px; }
+input[readonly] { background:var(--soft); color:var(--primary); }
+select { appearance:none; background-image:linear-gradient(45deg,transparent 49%,#5F6A75 50%),linear-gradient(135deg,#5F6A75 50%,transparent 51%); background-position:calc(100% - 16px) 55%, calc(100% - 11px) 55%; background-size:5px 5px; background-repeat:no-repeat; }
+textarea { min-height:60px; resize:vertical; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; align-items:end; }
+.hint { font-size:11px; color:var(--muted); margin:6px 0 0; line-height:1.6; }
+.hint.warn { color:var(--warn); }
+.btn { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:44px; border-radius:10px; border:1px solid var(--line); background:var(--soft); color:var(--ink); font-size:13.5px; font-weight:500; }
+.btn:active { opacity:.85; }
+.btn.primary { background:var(--primary); border-color:var(--primary); color:var(--primary-ink); font-weight:600; }
+.btn.secondary { background:var(--card); }
+.btn.ghost { background:transparent; }
+.bigpay { margin-top:12px; padding:13px 14px; border-radius:12px; border:1px solid #BFE3C8; background:var(--accent); display:flex; align-items:baseline; gap:9px; }
+.bigpay span { font-size:12px; color:var(--muted); }
+.bigpay b { font-size:31px; font-weight:600; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--primary); letter-spacing:-.5px; }
+.bigpay small { margin-left:auto; font-size:11px; color:var(--muted); }
+.mini-metrics { display:grid; grid-template-columns:repeat(3,1fr); margin-top:9px; padding-top:9px; border-top:1px dashed #BFE3C8; }
+.mini-metrics div { font-size:11px; color:var(--muted); }
+.mini-metrics b { display:block; font-size:13px; color:var(--ink); font-family:ui-monospace,monospace; font-weight:500; margin-top:2px; }
+.copy-buttons { display:grid; grid-template-columns:1fr; gap:8px; margin-top:10px; }
+.copy-buttons .pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+details.fold { margin-top:10px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+details.fold>summary { list-style:none; cursor:pointer; padding:11px 13px; font-size:13px; color:var(--muted); display:flex; align-items:center; gap:8px; }
+details.fold>summary::-webkit-details-marker { display:none; }
+details.fold>summary::before { content:'▸'; transition:transform .15s; }
+details.fold[open]>summary::before { transform:rotate(90deg); }
+details.fold .fold-body { padding:2px 13px 12px; }
+.checks { display:flex; flex-wrap:wrap; gap:16px; margin:10px 0; font-size:13px; }
+.checks label { display:flex; align-items:center; gap:7px; min-height:32px; }
+.checks input { width:16px; height:16px; accent-color:var(--primary); }
+.tabbar { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; background:var(--card); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+.tabbar button { flex:1; min-height:52px; border:0; background:transparent; font-size:13px; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:2px; padding-top:7px; }
+.tabbar button .t-ico { font-size:17px; line-height:1; }
+.tabbar button.active { color:var(--primary); font-weight:600; }
+.mat-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.mat-cell strong { display:block; font-size:12px; font-weight:600; margin-bottom:5px; }
+.link-card { border:1px solid var(--line); border-radius:10px; margin-top:9px; }
+.link-card>summary { list-style:none; cursor:pointer; padding:10px 12px; display:flex; align-items:center; gap:8px; font-size:13px; }
+.link-card>summary::-webkit-details-marker { display:none; }
+.link-card>summary b { font-family:ui-monospace,monospace; }
+.link-card>summary small { color:var(--muted); margin-left:auto; font-size:11px; }
+.link-card .link-body { padding:2px 12px 12px; border-top:1px solid var(--line); }
+#viewQuote, #viewConfig { display:none; }
+#viewConfig.active, #viewQuote.active { display:block; }
+.backup-buttons { display:grid; gap:8px; }
+.toast { position:fixed; left:14px; right:14px; bottom:70px; z-index:120; padding:11px 14px; background:var(--card); border:1px solid var(--primary); border-radius:10px; font-size:12.5px; box-shadow:0 10px 30px rgba(31,35,40,.15); display:none; }
+.toast.err { border-color:var(--bad); }
+</style>
+</head>
+<body>
+<header style="padding:9px 14px 0;">
+  <div style="display:flex;align-items:center;gap:9px;">
+    <div style="width:30px;height:30px;border-radius:8px;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;font-weight:700;">价</div>
+    <div><strong style="font-size:14.5px;">报价助手</strong><br><small style="color:var(--muted);font-size:11px;">手机版 · 数据只存在本机</small></div>
+  </div>
+</header>
+
+<!-- ═══ Tab 1：报价 ═══ -->
+<section id="viewQuote" class="active">
+  <div class="card">
+    <p class="card-title"><b>客户与商品</b><span>链接切换自动带价</span></p>
+    <label class="flabel" for="qLink">商品链接</label>
+    <select id="qLink"></select>
+    <label class="flabel" for="qMaterial">材质</label>
+    <select id="qMaterial"></select>
+    <label class="flabel" for="qStyle">款式</label>
+    <input id="qStyle" type="text" placeholder="如 款式1">
+    <div class="row2" style="margin-top:10px;">
+      <div><label class="flabel" for="qWidth">宽 (m)</label><input id="qWidth" type="text" inputmode="decimal" placeholder="如 3.45"></div>
+      <div><label class="flabel" for="qHeight">高 (m)</label><input id="qHeight" type="text" inputmode="decimal" placeholder="如 3.17"></div>
+    </div>
+    <label class="flabel" for="qPrice">成交单价（默认 = 活动价）</label>
+    <input id="qPrice" type="text" inputmode="decimal">
+    <div class="row2">
+      <div><label class="flabel" for="qDiscount">立减（自动带出）</label><input id="qDiscount" type="text" inputmode="decimal"></div>
+      <div><label class="flabel" for="qReduction">抹零 / 直减</label><input id="qReduction" type="text" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <div class="bigpay"><span>收您</span><b id="payBig">0.00</b><small id="areaText">面积 —</small></div>
+    <div class="copy-buttons" style="margin-top:9px">
+      <button class="btn primary" id="btnCopyCustomer" onclick="copySeg(1)">复制客户报价（发给客户）</button>
+      <div class="pair">
+        <button class="btn secondary" onclick="copySeg(4)">复制工厂单</button>
+        <button class="btn secondary" onclick="copySeg(5)">复制内部核算</button>
+      </div>
+    </div>
+    <div class="mini-metrics">
+      <div>毛利<b id="mProfit">—</b></div>
+      <div>毛利率<b id="mMargin">—</b></div>
+      <div>还能让<b id="mRoom">—</b></div>
+    </div>
+    <p class="hint" id="copyHint" style="margin-top:8px">对客文本不含任何成本字样。</p>
+  </div>
+
+  <details class="fold">
+    <summary>让利与赠品（收边条 / 胶水 / 运费…）</summary>
+    <div class="fold-body">
+      <div class="row2">
+        <div><label class="flabel" for="qTrim">收边条（固定 2 条）</label>
+          <select id="qTrim"><option value="gold">金色</option><option value="black">黑色</option><option value="none">不送</option></select></div>
+        <div><label class="flabel" for="qGlue">胶水（自动 = 面积÷3）</label><input id="qGlue" type="text" inputmode="decimal" placeholder="自动"></div>
+      </div>
+      <div class="row2">
+        <div><label class="flabel" for="qFreightOut">上门费（我们承担）</label><input id="qFreightOut" type="text" inputmode="decimal" placeholder="0"></div>
+        <div><label class="flabel" for="qSubsidy">工单价补贴</label><input id="qSubsidy" type="text" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <label class="flabel" for="qFreightIn">向客户收运费</label>
+      <input id="qFreightIn" type="text" inputmode="decimal" placeholder="0">
+    </div>
+  </details>
+
+  <details class="fold">
+    <summary>工厂单信息（收货信息 / 加急 / 备注）</summary>
+    <div class="fold-body">
+      <label class="flabel" for="qShipping">客户收货信息（从订单详情原样粘贴）</label>
+      <textarea id="qShipping" placeholder="收货人[编号]&#10;手机号&#10;地址[编号]"></textarea>
+      <div class="checks">
+        <label><input id="qRush" type="checkbox">加急</label>
+        <label><input id="qVideo" type="checkbox">打包前拍视频</label>
+      </div>
+      <label class="flabel" for="qFactoryNote">其他说明</label>
+      <input id="qFactoryNote" type="text" placeholder="如 周五前要">
+    </div>
+  </details>
+</section>
+
+<!-- ═══ Tab 2：配置 ═══ -->
+<section id="viewConfig">
+  <div class="card">
+    <p class="card-title"><b>全局参数</b></p>
+    <div class="row2">
+      <div><label class="flabel" for="gDiscount">店内折扣</label><input id="gDiscount" type="text" inputmode="decimal"></div>
+      <div><label class="flabel" for="gCarbon">碳晶目标毛利 %</label><input id="gCarbon" type="text" inputmode="decimal"></div>
+      <div><label class="flabel" for="gDiamond">防撞目标毛利 %</label><input id="gDiamond" type="text" inputmode="decimal"></div>
+      <div><label class="flabel" for="gTrim">收边条单价（元/条）</label><input id="gTrim" type="text" inputmode="decimal"></div>
+      <div><label class="flabel" for="gGlue">胶水单价（元/支）</label><input id="gGlue" type="text" inputmode="decimal"></div>
+    </div>
+    <p class="hint">活动价 = 拼单价 × 店内折扣（链接单独设了折扣就用链接的）。</p>
+  </div>
+
+  <div class="card">
+    <p class="card-title"><b>板材成本（10 档，元/㎡）</b><span>默认 0，按内部表填</span></p>
+    <div class="mat-grid" id="matGrid"></div>
+  </div>
+
+  <div class="card">
+    <p class="card-title"><b>商品链接（10 条）</b><span>立减 / 推广费 / 折扣 / 六档拼单价</span></p>
+    <div id="linkCards"></div>
+    <p class="hint">折扣留空 = 用店内折扣；六档 = 碳PET、碳哑光、碳18D、防PET、防哑光、防18D。</p>
+  </div>
+
+  <div class="card">
+    <p class="card-title"><b>备份（和电脑传配置用）</b></p>
+    <div class="backup-buttons">
+      <button class="btn secondary" onclick="exportBackup(false)">导出备份（不含成本）</button>
+      <button class="btn secondary" onclick="exportBackup(true)">导出完整备份·勿外发</button>
+      <button class="btn ghost" onclick="document.getElementById('backupFile').click()">导入备份还原</button>
+      <input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
+    </div>
+    <p class="hint">电脑版「导出备份」→ 微信发给自己 → 手机这里「导入备份还原」。完整备份含工厂价，别外发。</p>
+  </div>
+</section>
+
+<nav class="tabbar" aria-label="底部导航">
+  <button id="tabQuote" class="active" onclick="setTab('quote')"><span class="t-ico">🧮</span>报价</button>
+  <button id="tabConfig" onclick="setTab('config')"><span class="t-ico">⚙️</span>配置</button>
+</nav>
+<div id="toast" class="toast"></div>
+
+<script>
+    class Decimal {
+      constructor(val) {
+        if (val instanceof Decimal) {
+          this.sign = val.sign;
+          this.digits = val.digits;
+          this.e = val.e;
+          return;
+        }
+        let s = (val === undefined || val === null) ? '0' : String(val).trim();
+        s = s.replace(/,/g, '');
+        if (s === '' || s === '.' || s === '+' || s === '-') {
+          this.sign = 1;
+          this.digits = '0';
+          this.e = 0;
+          return;
+        }
+        let sign = 1;
+        if (s.startsWith('-')) {
+          sign = -1;
+          s = s.slice(1);
+        } else if (s.startsWith('+')) {
+          s = s.slice(1);
+        }
+        // 处理科学计数法
+        let expPart = 0;
+        const expMatch = s.match(/^([^eE]+)[eE]([+-]?\d+)$/);
+        if (expMatch) {
+          s = expMatch[1];
+          expPart = parseInt(expMatch[2], 10);
+        }
+        if (!/^\d*(\.\d*)?$/.test(s)) {
+          this.sign = 1;
+          this.digits = '0';
+          this.e = 0;
+          return;
+        }
+        const parts = s.split('.');
+        const intPart = parts[0] || '0';
+        const fracPart = parts[1] || '';
+        const raw = (intPart + fracPart).replace(/^0+/, '') || '0';
+        if (raw === '0') {
+          this.sign = 1;
+          this.digits = '0';
+          this.e = 0;
+        } else {
+          this.sign = sign;
+          this.digits = raw;
+          this.e = intPart.replace(/^0+/, '').length > 0
+            ? intPart.replace(/^0+/, '').length - 1 + expPart
+            : -fracPart.match(/^0*/)[0].length - 1 + expPart;
+        }
+      }
+
+      static _fromScaled(sign, intDigitsStr, scale) {
+        const clean = intDigitsStr.replace(/^0+/, '') || '0';
+        if (clean === '0') return new Decimal('0');
+        const len = clean.length;
+        const intLen = len - scale;
+        let numStr;
+        if (intLen > 0) {
+          numStr = clean.slice(0, intLen) + (scale > 0 ? '.' + clean.slice(intLen) : '');
+        } else {
+          numStr = '0.' + '0'.repeat(-intLen) + clean;
+        }
+        return new Decimal((sign < 0 ? '-' : '') + numStr);
+      }
+
+      // 将两个 Decimal 对齐到同一小数位并返回 BigInt 整数与统一小数位数
+      static _align(a, b) {
+        const aDec = Math.max(0, a.digits.length - 1 - a.e);
+        const bDec = Math.max(0, b.digits.length - 1 - b.e);
+        const scale = Math.max(aDec, bDec);
+        const aInt = BigInt(a.sign < 0 ? '-' + a.digits : a.digits) * (10n ** BigInt(scale - aDec));
+        const bInt = BigInt(b.sign < 0 ? '-' + b.digits : b.digits) * (10n ** BigInt(scale - bDec));
+        return { aInt, bInt, scale };
+      }
+
+      add(other) {
+        const b = new Decimal(other);
+        const { aInt, bInt, scale } = Decimal._align(this, b);
+        const sum = aInt + bInt;
+        const sign = sum < 0n ? -1 : 1;
+        const absStr = (sum < 0n ? -sum : sum).toString();
+        return Decimal._fromScaled(sign, absStr, scale);
+      }
+
+      sub(other) {
+        const b = new Decimal(other);
+        return this.add(b.neg());
+      }
+
+      neg() {
+        if (this.digits === '0') return new Decimal('0');
+        const copy = new Decimal(this);
+        copy.sign = -this.sign;
+        return copy;
+      }
+
+      times(other) {
+        const b = new Decimal(other);
+        if (this.digits === '0' || b.digits === '0') return new Decimal('0');
+        const aDec = Math.max(0, this.digits.length - 1 - this.e);
+        const bDec = Math.max(0, b.digits.length - 1 - b.e);
+        const scale = aDec + bDec;
+        const prod = BigInt(this.digits) * BigInt(b.digits);
+        const sign = this.sign * b.sign;
+        return Decimal._fromScaled(sign, prod.toString(), scale);
+      }
+
+      div(other, scale = 12) {
+        const b = new Decimal(other);
+        if (b.digits === '0') return new Decimal('0');
+        if (this.digits === '0') return new Decimal('0');
+        // 商的对齐位数：a/b 的十进制指数差，需补上两边有效数字长度差
+        const shift = scale + this.e - this.digits.length - b.e + b.digits.length;
+        const aBig = BigInt(this.digits);
+        const bBig = BigInt(b.digits);
+        let num = aBig;
+        let den = bBig;
+        if (shift >= 0) {
+          num = aBig * (10n ** BigInt(shift));
+        } else {
+          den = bBig * (10n ** BigInt(-shift));
+        }
+        const q = num / den;
+        const sign = this.sign * b.sign;
+        return Decimal._fromScaled(sign, q.toString(), scale);
+      }
+
+      ceil() {
+        if (this.digits === '0') return new Decimal('0');
+        const totalDigits = this.digits.length;
+        const intDigitsCount = this.e + 1;
+        if (intDigitsCount >= totalDigits) {
+          return new Decimal(this.toString());
+        }
+        const intPartStr = intDigitsCount > 0 ? this.digits.slice(0, intDigitsCount) : '0';
+        const fracPartStr = this.digits.slice(Math.max(0, intDigitsCount));
+        const hasFrac = /[1-9]/.test(fracPartStr);
+        let intVal = BigInt(intPartStr);
+        if (this.sign > 0 && hasFrac) {
+          intVal += 1n;
+        }
+        return new Decimal((this.sign < 0 ? '-' : '') + intVal.toString());
+      }
+
+      cmp(other) {
+        const b = new Decimal(other);
+        const { aInt, bInt } = Decimal._align(this, b);
+        if (aInt < bInt) return -1;
+        if (aInt > bInt) return 1;
+        return 0;
+      }
+
+      gt(other) { return this.cmp(other) > 0; }
+      gte(other) { return this.cmp(other) >= 0; }
+      lt(other) { return this.cmp(other) < 0; }
+      lte(other) { return this.cmp(other) <= 0; }
+      eq(other) { return this.cmp(other) === 0; }
+
+      toFixed(dp) {
+        const dScale = Math.max(0, this.digits.length - 1 - this.e);
+        const { aInt } = Decimal._align(this, new Decimal('0'));
+        const sign = aInt < 0n ? '-' : '';
+        const absVal = aInt < 0n ? -aInt : aInt;
+        if (dp === undefined) {
+          // 完整精度，不去四舍五入，只去小数末尾多余的 0
+          if (dScale === 0) return sign + absVal.toString();
+          const s = absVal.toString().padStart(dScale + 1, '0');
+          const intP = s.slice(0, s.length - dScale);
+          const fracP = s.slice(s.length - dScale).replace(/0+$/, '');
+          return sign + (fracP.length > 0 ? intP + '.' + fracP : intP);
+        }
+        const factor = 10n ** BigInt(dScale);
+        const scale10 = 10n ** BigInt(dp);
+        // 四舍五入到 dp 位
+        const scaled = absVal * scale10;
+        let q = scaled / factor;
+        const rem = scaled % factor;
+        if (rem * 2n >= factor) {
+          q += 1n;
+        }
+        if (dp === 0) return sign + q.toString();
+        const qStr = q.toString().padStart(dp + 1, '0');
+        return sign + qStr.slice(0, qStr.length - dp) + '.' + qStr.slice(qStr.length - dp);
+      }
+
+      toString() {
+        return this.toFixed();
+      }
+    }
+
+    function D(v) {
+      return new Decimal(v);
+    }
+</script>
+<script>
+// ===================== 数据 =====================
+const STORE_KEY = 'quote_mobile_v1';
+const styleTextOf = s => String(s || '款式1').trim().replace(/^款式\s*0*(\d+)$/, '款式$1');
+function defaultState() {
+  const mats = [
+    ['m0', '碳晶板', 'PET高光', '碳晶板 PET 高光'], ['m1', '碳晶板', '哑光肤感', '碳晶板 哑光肤感'],
+    ['m2', '碳晶板', '18D浮雕', '碳晶板 18D 浮雕'], ['m3', '碳晶板', '鎏金', '碳晶板 鎏金'],
+    ['m4', '碳晶板', '肌理纹', '碳晶板 肌理纹'], ['m5', '防撞金刚板', 'PET高光', '防撞金刚板 PET 高光'],
+    ['m6', '防撞金刚板', '哑光肤感', '防撞金刚板 哑光肤感'], ['m7', '防撞金刚板', '18D浮雕', '防撞金刚板 18D 浮雕'],
+    ['m8', '防撞金刚板', '鎏金', '防撞金刚板 鎏金'], ['m9', '防撞金刚板', '肌理纹', '防撞金刚板 肌理纹']
+  ].map(([id, group, name, outputName]) => ({ id, group, name, outputName, cost: '0', list: '0' }));
+  const ids = ['1035616339096', '1031339914470', '1031353003493', '1031347159456', '1038740576107', '1039078025204', '1039068004383', '1039026383371', '1038659214638', '1035629435756'];
+  const links = ids.map(id => ({ id, reduction: id === '1031339914470' ? '31' : id === '1035629435756' ? '0' : id === '1038740576107' || id === '1039068004383' || id === '1039026383371' || id === '1038659214638' ? '24' : id === '1039078025204' ? '23' : '30', promo: '0', disc: '', slotPrices: ['0', '0', '0', '0', '0', '0'] }));
+  return {
+    tab: 'quote',
+    globals: { discount: '0.68', carbonTarget: '22', diamondTarget: '32', trimUnit: '5', glueUnit: '5' },
+    materials: mats, links,
+    order: { linkId: '1031353003493', materialId: 'm0', style: '款式1', width: '', height: '', price: '', discount: '', reduction: '0', freightIn: '0', freightOut: '0', subsidy: '0', trimOption: 'gold', glueManual: '', shipping: '', rush: false, video: false, factoryNote: '' }
+  };
+}
+function normalizeState(s) {
+  const base = defaultState();
+  return {
+    tab: 'quote',
+    globals: Object.assign({}, base.globals, s.globals || {}),
+    materials: Array.isArray(s.materials) && s.materials.length === 10 ? s.materials : base.materials,
+    links: Array.isArray(s.links) && s.links.length === 10 ? s.links : base.links,
+    order: Object.assign({}, base.order, s.order || {})
+  };
+}
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return normalizeState(JSON.parse(raw));
+  } catch (e) {}
+  return defaultState();
+}
+function persist() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+function toast(text, isErr) {
+  const el = document.getElementById('toast');
+  el.textContent = text; el.className = 'toast' + (isErr ? ' err' : ''); el.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+const fmt2 = v => { const d = D(v === '' || v == null ? 0 : v); const s = d.toFixed(2); const [i, f] = s.split('.'); return i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + f; };
+const dimText = v => { const t = String(v == null ? '' : v).trim(); return t === '' ? '0' : t; };
+
+// ===================== 取价与计算（口径与电脑版一致） =====================
+function getLink(id) { return state.links.find(l => l.id === id) || state.links[0]; }
+function getMat(id) { return state.materials.find(m => m.id === id) || state.materials[0]; }
+function effectiveDiscount(link) {
+  const v = link && link.disc != null && String(link.disc).trim() !== '' ? D(link.disc) : null;
+  if (v !== null && v.gt(0) && v.lte(1)) return v;
+  const g = D(state.globals.discount || '0.68');
+  return g.gt(0) && g.lte(1) ? g : D('0.68');
+}
+function slotIndexOf(matId) {
+  const i = state.materials.findIndex(m => m.id === matId);
+  if (i >= 0 && i <= 2) return i;
+  if (i >= 5 && i <= 7) return i - 2;
+  return -1;
+}
+function baseListPrice(order) {
+  const mat = getMat(order.materialId);
+  const link = getLink(order.linkId);
+  const idx = slotIndexOf(mat.id);
+  return idx >= 0 ? D(link.slotPrices[idx] || '0') : D(mat.list || '0');
+}
+function computeMetrics() {
+  const o = state.order, mat = getMat(o.materialId), link = getLink(o.linkId);
+  const wStr = (o.width || '').trim(), hStr = (o.height || '').trim();
+  const wD = D(wStr), hD = D(hStr);
+  const hasDim = wStr !== '' && hStr !== '' && wD.gt(0) && hD.gt(0);
+  const area = hasDim ? wD.times(hD) : D(0);
+  const glueQty = (o.glueManual || '').trim() !== '' ? D(o.glueManual) : (hasDim ? area.div(D('3'), 12).ceil() : D(0));
+  const trimCost = o.trimOption === 'none' ? D(0) : D('2').times(D(state.globals.trimUnit || '5'));
+  const glueCost = glueQty.times(D(state.globals.glueUnit || '5'));
+  const matCost = hasDim ? D(area.times(D(mat.cost || '0')).toFixed(2)) : D(0);
+  const acc = trimCost.add(glueCost);
+  const freightOut = D(o.freightOut || '0'), subsidy = D(o.subsidy || '0');
+  const promo = D(link.promo || '0');
+  const totalCost = matCost.add(acc).add(freightOut).add(subsidy).add(promo);
+  const price = D(o.price || '0');
+  const hasQuote = hasDim && price.gt(0);
+  const discount = D(o.discount || '0'), reduction = D(o.reduction || '0'), freightIn = D(o.freightIn || '0');
+  const subtotal = hasDim ? D(price.times(area).toFixed(2)) : D(0);
+  const revenue = D(subtotal.add(freightIn).sub(discount).sub(reduction).toFixed(2));
+  const profit = D(revenue.sub(totalCost).toFixed(2));
+  const margin = revenue.gt(0) ? D(profit.times(D('100')).div(revenue, 12).toFixed(1)) : null;
+  const target = mat.group === '碳晶板' ? D(state.globals.carbonTarget || '22') : D(state.globals.diamondTarget || '32');
+  const oneMinus = D('1').sub(target.div(D('100'), 12));
+  const floorRevenue = oneMinus.gt(0) ? totalCost.div(oneMinus, 12) : D(0);
+  const rawRoom = revenue.sub(floorRevenue);
+  const room = rawRoom.gt(0) ? D(rawRoom.toFixed(2)) : D(0);
+  let floorPrice = '—';
+  if (hasDim && area.gt(0)) floorPrice = floorRevenue.sub(freightIn).add(discount).add(reduction).div(area, 12).toFixed(2);
+  let breakEven = '—';
+  const spread = price.sub(D(mat.cost || '0'));
+  if (spread.gt(0)) breakEven = discount.add(reduction).add(acc).add(freightOut).add(subsidy).add(promo).sub(freightIn).div(spread, 12).toFixed(2);
+  const activity = baseListPrice(o).times(effectiveDiscount(link)).toFixed(2);
+  return { mat, link, hasDim, hasQuote, area, areaText: hasDim ? area.toString() : '', glueQty: glueQty.toString(), matCost, acc, totalCost, subtotal, revenue, profit, margin, room, floorPrice, breakEven, activity, w: dimText(wStr), h: dimText(hStr) };
+}
+function buildSegs(m) {
+  const o = state.order;
+  if (!m.hasQuote) {
+    const wait = '填好宽、高和单价后自动生成';
+    return { 1: wait, 4: wait, 5: wait };
+  }
+  const style = styleTextOf(o.style);
+  const outName = m.mat.outputName || (m.mat.group + ' ' + m.mat.name);
+  const line2 = dimText(o.width) + ' * ' + dimText(o.height) + ' = ' + m.area.toString() + ' * ' + fmt2(o.price) + ' = ' + fmt2(m.subtotal);
+  const seg1 = ['款式：' + style, '材质：' + outName, line2, '收您 ' + fmt2(m.revenue) + ' 元'].join('\n');
+  const lines = [];
+  const ship = (o.shipping || '').trim();
+  if (ship) lines.push(ship);
+  lines.push(outName, dimText(o.width) + ' * ' + dimText(o.height));
+  const gifts = [];
+  if (o.trimOption !== 'none') gifts.push('送手' + (o.trimOption === 'black' ? '黑' : '金') + '边条 2 条');
+  if (Number(m.glueQty) > 0) gifts.push(Number(m.glueQty) + '*胶水');
+  if (gifts.length) lines.push(gifts.join('，'));
+  const notes = [];
+  if (o.rush) notes.push('加急');
+  if (o.video) notes.push('打包前拍视频');
+  const extra = (o.factoryNote || '').trim();
+  if (extra) notes.push(extra);
+  if (notes.length) lines.push(notes.join('，'));
+  const seg4 = lines.join('\n');
+  const seg5 = [
+    '实收：' + fmt2(m.revenue) + ' 元', '板材成本：' + fmt2(m.matCost) + ' 元', '辅料：' + fmt2(m.acc) + ' 元',
+    '上门费：' + fmt2(o.freightOut) + ' 元', '工单价补贴：' + fmt2(o.subsidy) + ' 元', '每单推广费：' + fmt2(getLink(o.linkId).promo) + ' 元',
+    '总成本：' + fmt2(m.totalCost) + ' 元', '毛利：' + fmt2(m.profit) + ' 元',
+    '毛利率：' + (m.margin ? m.margin.toFixed(1) + '%' : '—'),
+    '还能让：' + fmt2(m.room) + ' 元', '底线单价：' + (m.floorPrice === '—' ? '—' : fmt2(m.floorPrice) + ' 元/㎡'),
+    '保本面积：' + (m.breakEven === '—' ? '—' : m.breakEven + ' ㎡')
+  ].join('\n');
+  return { 1: seg1, 4: seg4, 5: seg5 };
+}
+
+// ===================== 渲染 =====================
+function el(id) { return document.getElementById(id); }
+function setTab(tab) {
+  state.tab = tab; persist();
+  el('viewQuote').className = tab === 'quote' ? 'active' : '';
+  el('viewConfig').className = tab === 'config' ? 'active' : '';
+  el('tabQuote').className = tab === 'quote' ? 'active' : '';
+  el('tabConfig').className = tab === 'config' ? 'active' : '';
+  window.scrollTo(0, 0);
+}
+function renderSelects() {
+  el('qLink').innerHTML = state.links.map(l => '<option value="' + l.id + '">' + l.id.slice(-4) + ' · ' + (l.title || '') + '</option>').join('');
+  el('qLink').value = state.order.linkId;
+  if (el('qLink').selectedIndex < 0) { el('qLink').value = state.links[0].id; state.order.linkId = state.links[0].id; }
+  el('qMaterial').innerHTML = state.materials.map(m => '<option value="' + m.id + '">' + m.group + ' · ' + m.name + '</option>').join('');
+  el('qMaterial').value = state.order.materialId;
+}
+function renderQuote() {
+  const o = state.order;
+  el('qStyle').value = o.style; el('qWidth').value = o.width; el('qHeight').value = o.height;
+  el('qPrice').value = o.price; el('qDiscount').value = o.discount; el('qReduction').value = o.reduction;
+  el('qTrim').value = o.trimOption; el('qGlue').value = o.glueManual;
+  el('qFreightOut').value = o.freightOut; el('qSubsidy').value = o.subsidy; el('qFreightIn').value = o.freightIn;
+  el('qShipping').value = o.shipping; el('qRush').checked = !!o.rush; el('qVideo').checked = !!o.video;
+  el('qFactoryNote').value = o.factoryNote;
+  const m = computeMetrics();
+  el('areaText').textContent = '面积 ' + (m.hasDim ? m.area.toString() + ' ㎡' : '—');
+  el('payBig').textContent = fmt2(m.revenue);
+  el('mProfit').textContent = m.hasQuote ? fmt2(m.profit) : '—';
+  el('mMargin').textContent = m.margin ? m.margin.toFixed(1) + '%' : '—';
+  el('mRoom').textContent = m.hasQuote ? fmt2(m.room) : '—';
+  const hint = el('copyHint');
+  if (!m.hasQuote) hint.textContent = '先填宽、高和单价，客户报价自动生成。';
+  else if (m.room.lte(0)) hint.textContent = '已到底线（低于目标毛利率），不建议再让。';
+  else hint.textContent = '这单还能让 ' + fmt2(m.room) + ' 元（约 ' + (m.hasDim && m.area.gt(0) ? fmt2(m.room.div(m.area, 12)) : '0') + ' 元/㎡）。';
+}
+function renderConfig() {
+  const g = state.globals;
+  el('gDiscount').value = g.discount; el('gCarbon').value = g.carbonTarget;
+  el('gDiamond').value = g.diamondTarget; el('gTrim').value = g.trimUnit; el('gGlue').value = g.glueUnit;
+  el('matGrid').innerHTML = state.materials.map((m, i) =>
+    '<div class="mat-cell"><strong>' + m.group + ' · ' + m.name + '</strong><input type="text" inputmode="decimal" aria-label="' + m.group + m.name + '成本" value="' + m.cost + '" oninput="setMatCost(' + i + ', this.value)"></div>').join('');
+  el('linkCards').innerHTML = state.links.map((l, i) => {
+    const slots = ['碳PET', '碳哑光', '碳18D', '防PET', '防哑光', '防18D'].map((lbl, s) =>
+      '<div><label class="flabel">' + lbl + '</label><input type="text" inputmode="decimal" aria-label="' + l.id + ' 六档' + (s + 1) + '" value="' + (l.slotPrices[s] || '') + '" oninput="setLinkSlot(' + i + ',' + s + ', this.value)"></div>').join('');
+    return '<details class="link-card"' + (i === 2 ? ' open' : '') + '><summary><b>' + l.id + '</b><small>立减 ' + (l.reduction || '0') + ' · 推广 ' + (l.promo || '0') + '</small></summary>' +
+      '<div class="link-body"><div class="row2"><div><label class="flabel">立减（元/单）</label><input type="text" inputmode="decimal" aria-label="' + l.id + ' 立减" value="' + l.reduction + '" oninput="setLinkField(' + i + ',\'reduction\',this.value)"></div>' +
+      '<div><label class="flabel">每单推广费</label><input type="text" inputmode="decimal" aria-label="' + l.id + ' 推广费" value="' + (l.promo || '0') + '" oninput="setLinkField(' + i + ',\'promo\',this.value)"></div></div>' +
+      '<label class="flabel">折扣（留空 = 店内 ' + state.globals.discount + '）</label><input type="text" inputmode="decimal" aria-label="' + l.id + ' 折扣" placeholder="店内 ' + state.globals.discount + '" value="' + (l.disc || '') + '" oninput="setLinkField(' + i + ',\'disc\',this.value)">' +
+      '<div class="row3" style="margin-top:2px">' + slots + '</div></div></details>';
+  }).join('');
+}
+function setMatCost(i, v) { if (!/^\d*(\.\d*)?$/.test(v) || v.length > 18) return; state.materials[i].cost = v; persist(); refreshNumbersOnly(); }
+function setLinkField(i, key, v) {
+  if (key !== 'disc' && !/^\d*(\.\d*)?$/.test(v) || v.length > 18) return;
+  state.links[i][key] = v; persist();
+  if (state.links[i].id === state.order.linkId && (key === 'disc' || key === 'reduction')) {
+    if (key === 'disc') { state.order.price = ''; }
+    if (key === 'reduction') state.order.discount = state.links[i].reduction || '0';
+    renderQuote(); syncQuoteInputs();
+  }
+}
+function setLinkSlot(i, s, v) { if (!/^\d*(\.\d*)?$/.test(v) || v.length > 18) return; state.links[i].slotPrices[s] = v; persist(); refreshNumbersOnly(); }
+function refreshNumbersOnly() { renderQuote(); }
+function syncQuoteInputs() { renderQuote(); }
+
+// ===================== 事件 =====================
+function onOrderChange(key, value) {
+  state.order[key] = value; persist();
+  if (key === 'width' || key === 'height' || key === 'price') renderQuote();
+}
+['qStyle:style:text', 'qWidth:width:dec', 'qHeight:height:dec', 'qPrice:price:dec', 'qDiscount:discount:dec', 'qReduction:reduction:dec', 'qFreightIn:freightIn:dec', 'qFreightOut:freightOut:dec', 'qSubsidy:subsidy:dec', 'qGlue:glueManual:dec', 'qShipping:shipping:text', 'qFactoryNote:factoryNote:text'].forEach(pair => {
+  const [id, key, kind] = pair.split(':');
+  el(id).addEventListener('input', e => {
+    const v = e.target.value;
+    if (kind === 'dec' && (!/^-?\d*(\.\d*)?$/.test(v) || v.length > 18)) return;
+    onOrderChange(key, v);
+  });
+});
+el('qLink').addEventListener('change', e => {
+  state.order.linkId = e.target.value; persist();
+  const link = getLink(e.target.value);
+  state.order.discount = link.reduction || '0';
+  state.order.price = ''; // 交给活动价
+  renderQuote(); syncQuoteInputs();
+});
+el('qMaterial').addEventListener('change', e => {
+  state.order.materialId = e.target.value; persist();
+  state.order.price = '';
+  renderQuote(); syncQuoteInputs();
+});
+el('qTrim').addEventListener('change', e => { state.order.trimOption = e.target.value; persist(); renderQuote(); });
+['qRush', 'qVideo'].forEach((id, i) => el(id).addEventListener('change', e => { state.order[i === 0 ? 'rush' : 'video'] = e.target.checked; persist(); }));
+['gDiscount', 'gCarbon', 'gDiamond', 'gTrim', 'gGlue'].forEach(id => el(id).addEventListener('input', e => {
+  const map = { gDiscount: 'discount', gCarbon: 'carbonTarget', gDiamond: 'diamondTarget', gTrim: 'trimUnit', gGlue: 'glueUnit' };
+  state.globals[map[id]] = e.target.value; persist(); renderQuote();
+}));
+
+// ===================== 复制 =====================
+async function copyText(text, label) {
+  try { await navigator.clipboard.writeText(text); toast('已复制' + label + '。'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove();
+    toast(ok ? '已复制' + label + '。' : '复制失败，请手动选择文本复制。', !ok);
+  }
+}
+function copySeg(num) {
+  const m = computeMetrics();
+  if (!m.hasQuote) { toast('先填宽、高和单价。', true); return; }
+  const segs = buildSegs(m);
+  copyText(segs[num], num === 1 ? '客户报价' : num === 4 ? '工厂单' : '内部核算');
+}
+
+// ===================== 备份 =====================
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function downloadJSON(text, name) {
+  const blob = new Blob([text], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+function exportBackup(withCost) {
+  const payload = withCost ? state : Object.assign({}, state, { materials: state.materials.map(m => Object.assign({}, m, { cost: '0' })) });
+  downloadJSON(JSON.stringify(payload, null, 2), '报价助手手机备份-' + (withCost ? '完整勿外发' : '不含成本') + '-' + todayStr() + '.json');
+  toast(withCost ? '已导出完整备份（含成本），别外发。' : '已导出不含成本的备份。');
+}
+function importBackup(input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  f.text().then(t => {
+    input.value = '';
+    let parsed;
+    try { parsed = JSON.parse(t); } catch (e) { toast('导入失败：不是有效 JSON。', true); return; }
+    // 兼容两种：手机版自身备份 / 电脑版完整备份（config 包一层）
+    const src = parsed.config ? { globals: parsed.config, materials: parsed.config.materials, links: parsed.config.links } : parsed;
+    if (!src || !Array.isArray(src.materials) || src.materials.length !== 10 || !Array.isArray(src.links) || src.links.length !== 10) {
+      toast('导入失败：备份里没有完整的 10 档材质和 10 条链接。', true); return;
+    }
+    const globals = parsed.config ? {
+      discount: parsed.config.discount ?? state.globals.discount,
+      carbonTarget: parsed.config.carbonTarget ?? state.globals.carbonTarget,
+      diamondTarget: parsed.config.diamondTarget ?? state.globals.diamondTarget,
+      trimUnit: parsed.config.trim ?? parsed.config.trimUnit ?? state.globals.trimUnit,
+      glueUnit: parsed.config.glue ?? parsed.config.glueUnit ?? state.globals.glueUnit
+    } : (src.globals || state.globals);
+    state.globals = Object.assign({}, state.globals, globals);
+    state.materials = src.materials;
+    state.links = src.links.map(l => Object.assign({ promo: '0', disc: l.discountOverride || '' }, l, { disc: l.disc ?? l.discountOverride ?? '' }));
+    persist(); renderConfig(); renderSelects(); renderQuote();
+    toast('备份已还原：材质 10 档、链接 10 条。');
+  });
+}
+
+// ===================== 初始化 =====================
+renderSelects(); renderConfig(); renderQuote();
+setTab(state.tab === 'config' ? 'config' : 'quote');
+</script>
+</body>
+</html>
