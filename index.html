@@ -412,10 +412,10 @@ function defaultState() {
 function normalizeState(s) {
   const base = defaultState();
   return {
-    tab: 'quote',
+    tab: s.tab === 'config' ? 'config' : 'quote',
     globals: Object.assign({}, base.globals, s.globals || {}),
     materials: Array.isArray(s.materials) && s.materials.length === 10 ? s.materials : base.materials,
-    links: Array.isArray(s.links) && s.links.length === 10 ? s.links : base.links,
+    links: Array.isArray(s.links) && s.links.length >= 1 ? s.links : base.links,
     order: Object.assign({}, base.order, s.order || {})
   };
 }
@@ -502,7 +502,7 @@ function buildSegs(m) {
     return { 1: wait, 4: wait, 5: wait };
   }
   const style = styleTextOf(o.style);
-  const outName = m.mat.outputName || (m.mat.group + ' ' + m.mat.name);
+  const outName = m.mat.outputName || (m.mat.group + ' ' + String(m.mat.name || '').replace(/^PET/, 'PET ').replace(/^18D/, '18D '));
   const line2 = dimText(o.width) + ' * ' + dimText(o.height) + ' = ' + m.area.toString() + ' * ' + fmt2(o.price) + ' = ' + fmt2(m.subtotal);
   const seg1 = ['款式：' + style, '材质：' + outName, line2, '收您 ' + fmt2(m.revenue) + ' 元'].join('\n');
   const lines = [];
@@ -632,7 +632,7 @@ function syncQuoteInputs() { renderQuote(); }
 // ===================== 事件 =====================
 function onOrderChange(key, value) {
   state.order[key] = value; persist();
-  if (key === 'width' || key === 'height' || key === 'price') renderQuote();
+  renderQuote();
 }
 ['qStyle:style:text', 'qWidth:width:dec', 'qHeight:height:dec', 'qPrice:price:dec', 'qDiscount:discount:dec', 'qReduction:reduction:dec', 'qFreightIn:freightIn:dec', 'qFreightOut:freightOut:dec', 'qSubsidy:subsidy:dec', 'qGlue:glueManual:dec', 'qShipping:shipping:text', 'qFactoryNote:factoryNote:text'].forEach(pair => {
   const [id, key, kind] = pair.split(':');
