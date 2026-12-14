@@ -167,8 +167,9 @@ details.fold .fold-body { padding:2px 13px 12px; }
   </div>
 
   <div class="card">
-    <p class="card-title"><b>商品链接（10 条）</b><span>立减 / 推广费 / 折扣 / 六档拼单价</span></p>
+    <p class="card-title"><b id="linkCount">商品链接（10 条）</b><span>立减 / 推广费 / 折扣 / 六档拼单价</span></p>
     <div id="linkCards"></div>
+    <div style="margin-top:9px"><button type="button" class="btn secondary" style="width:100%" onclick="addLink()">＋ 添加链接</button></div>
     <p class="hint">折扣留空 = 用店内折扣；六档 = 碳PET、碳哑光、碳18D、防PET、防哑光、防18D。</p>
   </div>
 
@@ -566,16 +567,20 @@ function renderConfig() {
   const g = state.globals;
   el('gDiscount').value = g.discount; el('gCarbon').value = g.carbonTarget;
   el('gDiamond').value = g.diamondTarget; el('gTrim').value = g.trimUnit; el('gGlue').value = g.glueUnit;
+  var lc = el('linkCount'); if (lc) lc.textContent = '商品链接（' + state.links.length + ' 条）';
   el('matGrid').innerHTML = state.materials.map((m, i) =>
     '<div class="mat-cell"><strong>' + m.group + ' · ' + m.name + '</strong><input type="text" inputmode="decimal" aria-label="' + m.group + m.name + '成本" value="' + m.cost + '" oninput="setMatCost(' + i + ', this.value)"></div>').join('');
   el('linkCards').innerHTML = state.links.map((l, i) => {
     const slots = ['碳PET', '碳哑光', '碳18D', '防PET', '防哑光', '防18D'].map((lbl, s) =>
       '<div><label class="flabel">' + lbl + '</label><input type="text" inputmode="decimal" aria-label="' + l.id + ' 六档' + (s + 1) + '" value="' + (l.slotPrices[s] || '') + '" oninput="setLinkSlot(' + i + ',' + s + ', this.value)"></div>').join('');
     return '<details class="link-card"' + (i === 2 ? ' open' : '') + '><summary><b>' + l.id + '</b><small>立减 ' + (l.reduction || '0') + ' · 推广 ' + (l.promo || '0') + '</small></summary>' +
-      '<div class="link-body"><div class="row2"><div><label class="flabel">立减（元/单）</label><input type="text" inputmode="decimal" aria-label="' + l.id + ' 立减" value="' + l.reduction + '" oninput="setLinkField(' + i + ',\'reduction\',this.value)"></div>' +
+      '<div class="link-body"><div class="row2"><div><label class="flabel">商品ID</label><input type="text" inputmode="numeric" aria-label="链接ID" value="' + String(l.id || '').replace(/"/g, '&quot;') + '" oninput="setLinkId(' + i + ',this.value)"></div>' +
+      '<div><label class="flabel">链接标题</label><input type="text" aria-label="链接标题" value="' + String(l.title || '').replace(/"/g, '&quot;') + '" oninput="setLinkTitle(' + i + ',this.value)"></div></div>' +
+      '<div class="row2"><div><label class="flabel">立减（元/单）</label><input type="text" inputmode="decimal" aria-label="' + l.id + ' 立减" value="' + l.reduction + '" oninput="setLinkField(' + i + ',\'reduction\',this.value)"></div>' +
       '<div><label class="flabel">每单推广费</label><input type="text" inputmode="decimal" aria-label="' + l.id + ' 推广费" value="' + (l.promo || '0') + '" oninput="setLinkField(' + i + ',\'promo\',this.value)"></div></div>' +
       '<label class="flabel">折扣（留空 = 店内 ' + state.globals.discount + '）</label><input type="text" inputmode="decimal" aria-label="' + l.id + ' 折扣" placeholder="店内 ' + state.globals.discount + '" value="' + (l.disc || '') + '" oninput="setLinkField(' + i + ',\'disc\',this.value)">' +
-      '<div class="row3" style="margin-top:2px">' + slots + '</div></div></details>';
+      '<div class="row3" style="margin-top:2px">' + slots + '</div>' +
+      '<div style="margin-top:10px"><button type="button" class="btn ghost" style="width:100%;color:#b42318" onclick="deleteLink(' + i + ')">删除这条链接</button></div></div></details>';
   }).join('');
 }
 function setMatCost(i, v) { if (!/^\d*(\.\d*)?$/.test(v) || v.length > 18) return; state.materials[i].cost = v; persist(); refreshNumbersOnly(); }
@@ -587,6 +592,34 @@ function setLinkField(i, key, v) {
     if (key === 'reduction') state.order.discount = state.links[i].reduction || '0';
     renderQuote(); syncQuoteInputs();
   }
+}
+function setLinkId(i, v) {
+  var old = state.links[i].id;
+  state.links[i].id = v.trim();
+  if (state.order.linkId === old) state.order.linkId = state.links[i].id;
+  persist(); renderSelects(); renderQuote();
+}
+function setLinkTitle(i, v) {
+  state.links[i].title = v;
+  persist(); renderSelects();
+}
+function addLink() {
+  state.links.push({ id: '', title: '新链接', reduction: '0', promo: '0', disc: '', slotPrices: ['0','0','0','0','0','0'] });
+  persist(); renderConfig(); renderSelects(); renderQuote();
+  toast('已添加一条链接，填好商品ID、标题和价格。');
+}
+function deleteLink(i) {
+  if (state.links.length <= 1) { toast('至少保留一条商品链接。'); return; }
+  if (!confirm('删除这条商品链接？')) return;
+  var id = state.links[i].id;
+  state.links.splice(i, 1);
+  if (state.order.linkId === id) {
+    state.order.linkId = state.links[0].id;
+    state.order.discount = state.links[0].reduction || '0';
+    state.order.price = '';
+  }
+  persist(); renderConfig(); renderSelects(); renderQuote();
+  toast('已删除链接。');
 }
 function setLinkSlot(i, s, v) { if (!/^\d*(\.\d*)?$/.test(v) || v.length > 18) return; state.links[i].slotPrices[s] = v; persist(); refreshNumbersOnly(); }
 function refreshNumbersOnly() { renderQuote(); }
