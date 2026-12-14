@@ -491,6 +491,10 @@ function computeMetrics() {
   const activity = baseListPrice(o).times(effectiveDiscount(link)).toFixed(2);
   return { mat, link, hasDim, hasQuote, area, areaText: hasDim ? area.toString() : '', glueQty: glueQty.toString(), matCost, acc, totalCost, subtotal, revenue, profit, margin, room, floorPrice, breakEven, activity, w: dimText(wStr), h: dimText(hStr) };
 }
+function defaultPriceFromActivity() {
+  const ap = baseListPrice(state.order).times(effectiveDiscount(getLink(state.order.linkId))).toFixed(2);
+  return D(ap).gt(0) ? ap : '';
+}
 function buildSegs(m) {
   const o = state.order;
   if (!m.hasQuote) {
@@ -642,12 +646,12 @@ el('qLink').addEventListener('change', e => {
   state.order.linkId = e.target.value; persist();
   const link = getLink(e.target.value);
   state.order.discount = link.reduction || '0';
-  state.order.price = ''; // 交给活动价
+  state.order.price = defaultPriceFromActivity();
   renderQuote(); syncQuoteInputs();
 });
 el('qMaterial').addEventListener('change', e => {
   state.order.materialId = e.target.value; persist();
-  state.order.price = '';
+  state.order.price = defaultPriceFromActivity();
   renderQuote(); syncQuoteInputs();
 });
 el('qTrim').addEventListener('change', e => { state.order.trimOption = e.target.value; persist(); renderQuote(); });
@@ -730,6 +734,7 @@ function importBackup(input) {
       state.order.price = '';
     }
     if (!state.materials.some(m => m.id === state.order.materialId)) state.order.materialId = state.materials[0].id;
+    if (!state.order.price) state.order.price = defaultPriceFromActivity();
     persist(); renderConfig(); renderSelects(); renderQuote();
     toast('备份已还原：材质 10 档、链接 ' + state.links.length + ' 条。');
   });
@@ -737,6 +742,7 @@ function importBackup(input) {
 
 // ===================== 初始化 =====================
 renderSelects(); renderConfig(); renderQuote();
+if (!state.order.price) state.order.price = defaultPriceFromActivity();
 setTab(state.tab === 'config' ? 'config' : 'quote');
 </script>
 </body>
