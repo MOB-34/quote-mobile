@@ -692,23 +692,46 @@ function importBackup(input) {
     input.value = '';
     let parsed;
     try { parsed = JSON.parse(t); } catch (e) { toast('导入失败：不是有效 JSON。', true); return; }
-    // 兼容两种：手机版自身备份 / 电脑版完整备份（config 包一层）
-    const src = parsed.config ? { globals: parsed.config, materials: parsed.config.materials, links: parsed.config.links } : parsed;
-    if (!src || !Array.isArray(src.materials) || src.materials.length !== 10 || !Array.isArray(src.links) || src.links.length !== 10) {
-      toast('导入失败：备份里没有完整的 10 档材质和 10 条链接。', true); return;
+    // 兼容两种：手机版自身备份（顶层就是 state）/ 电脑版备份（{version, config, customers, selected} 包了一层 config）
+    const fromDesktop = !!(parsed && parsed.config && Array.isArray(parsed.config.materials));
+    const src = fromDesktop ? parsed.config : parsed;
+    const mats = src && src.materials, rawLinks = src && src.links;
+    if (!Array.isArray(mats) || mats.length !== 10 || !Array.isArray(rawLinks) || rawLinks.length < 1) {
+      toast('导入失败：备份里没有完整的 10 档材质，或没有链接。', true); return;
     }
-    const globals = parsed.config ? {
-      discount: parsed.config.discount ?? state.globals.discount,
-      carbonTarget: parsed.config.carbonTarget ?? state.globals.carbonTarget,
-      diamondTarget: parsed.config.diamondTarget ?? state.globals.diamondTarget,
-      trimUnit: parsed.config.trim ?? parsed.config.trimUnit ?? state.globals.trimUnit,
-      glueUnit: parsed.config.glue ?? parsed.config.glueUnit ?? state.globals.glueUnit
-    } : (src.globals || state.globals);
-    state.globals = Object.assign({}, state.globals, globals);
-    state.materials = src.materials;
-    state.links = src.links.map(l => Object.assign({ promo: '0', disc: l.discountOverride || '' }, l, { disc: l.disc ?? l.discountOverride ?? '' }));
+    if (fromDesktop) {
+      state.globals = Object.assign({}, state.globals, {
+        discount: src.discount ?? state.globals.discount,
+        carbonTarget: src.carbonTarget ?? state.globals.carbonTarget,
+        diamondTarget: src.diamondTarget ?? state.globals.diamondTarget,
+        trimUnit: src.trim ?? src.trimUnit ?? state.globals.trimUnit,
+        glueUnit: src.glue ?? src.glueUnit ?? state.globals.glueUnit
+      });
+    } else {
+      state.globals = Object.assign({}, state.globals, src.globals || {});
+    }
+    state.materials = mats.map(m => ({ id: m.id, group: m.group, name: m.name, cost: m.cost ?? '0', list: m.list ?? '0' }));
+    // 电脑版链接字段：discount=立减、prices=六档价、disc=折扣；手机版：reduction / slotPrices / disc
+    state.links = rawLinks.map(l => {
+      const prices = (l.slotPrices || l.prices || []).slice(0, 6);
+      while (prices.length < 6) prices.push('0');
+      return {
+        id: String(l.id ?? ''),
+        title: l.title || '',
+        reduction: l.reduction ?? l.discount ?? '0',
+        promo: l.promo ?? '0',
+        disc: l.disc ?? l.discountOverride ?? '',
+        slotPrices: prices
+      };
+    });
+    if (!state.links.some(l => l.id === state.order.linkId)) {
+      state.order.linkId = state.links[0].id;
+      state.order.discount = state.links[0].reduction || '0';
+      state.order.price = '';
+    }
+    if (!state.materials.some(m => m.id === state.order.materialId)) state.order.materialId = state.materials[0].id;
     persist(); renderConfig(); renderSelects(); renderQuote();
-    toast('备份已还原：材质 10 档、链接 10 条。');
+    toast('备份已还原：材质 10 档、链接 ' + state.links.length + ' 条。');
   });
 }
 
