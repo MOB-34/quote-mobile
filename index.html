@@ -93,6 +93,10 @@ details.fold .fold-body { padding:2px 13px 12px; }
       <div><label class="flabel" for="qWidth">宽 (m)</label><input id="qWidth" type="text" inputmode="decimal" placeholder="如 3.45"></div>
       <div><label class="flabel" for="qHeight">高 (m)</label><input id="qHeight" type="text" inputmode="decimal" placeholder="如 3.17"></div>
     </div>
+    <div class="row2" style="margin-top:6px">
+      <button type="button" class="btn secondary" onclick="copyArea()">复制面积</button>
+      <button type="button" class="btn secondary" onclick="copyAmount()">复制金额</button>
+    </div>
     <label class="flabel" for="qPrice">成交单价（默认 = 活动价）</label>
     <input id="qPrice" type="text" inputmode="decimal">
     <div class="row2">
@@ -670,6 +674,16 @@ async function copyText(text, label) {
     const ok = document.execCommand('copy'); ta.remove();
     toast(ok ? '已复制' + label + '。' : '复制失败，请手动选择文本复制。', !ok);
   }
+}
+function copyArea() {
+  const m = computeMetrics();
+  if (!m.hasDim) { toast('先填宽、高。', true); return; }
+  void copyText(dimText(state.order.width) + ' * ' + dimText(state.order.height) + ' = ' + m.areaText + ' 平米', '面积');
+}
+function copyAmount() {
+  const m = computeMetrics();
+  if (!m.hasQuote) { toast('先填宽、高和单价。', true); return; }
+  void copyText(dimText(state.order.width) + ' * ' + dimText(state.order.height) + ' = ' + m.areaText + ' 平米 * ' + fmt2(state.order.price) + ' = ' + fmt2(m.subtotal) + ' 元', '金额');
 }
 function copySeg(num) {
   const m = computeMetrics();
