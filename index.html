@@ -420,7 +420,7 @@ function normalizeState(s) {
     globals: Object.assign({}, base.globals, s.globals || {}),
     materials: Array.isArray(s.materials) && s.materials.length === 10 ? s.materials : base.materials,
     links: Array.isArray(s.links) && s.links.length >= 1 ? s.links : base.links,
-    order: Object.assign({}, base.order, s.order || {})
+    order: Object.assign({}, base.order, s.order || {}, (s.order && String(s.order.glueManual ?? '') === '') ? { glueManual: '0' } : {})
   };
 }
 let state = loadState();
