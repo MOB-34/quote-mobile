@@ -125,7 +125,7 @@ details.fold .fold-body { padding:2px 13px 12px; }
       <div class="row2">
         <div><label class="flabel" for="qTrim">收边条（固定 2 条）</label>
           <select id="qTrim"><option value="gold">金色</option><option value="black">黑色</option><option value="none">不送</option></select></div>
-        <div><label class="flabel" for="qGlue">胶水（自动 = 面积÷3）</label><input id="qGlue" type="text" inputmode="decimal" placeholder="自动"></div>
+        <div><label class="flabel" for="qGlue">胶水（支）</label><input id="qGlue" type="text" inputmode="decimal" placeholder="0"></div>
       </div>
       <div class="row2">
         <div><label class="flabel" for="qFreightOut">上门费（我们承担）</label><input id="qFreightOut" type="text" inputmode="decimal" placeholder="0"></div>
@@ -410,7 +410,7 @@ function defaultState() {
     tab: 'quote',
     globals: { discount: '0.68', carbonTarget: '22', diamondTarget: '32', trimUnit: '5', glueUnit: '5' },
     materials: mats, links,
-    order: { linkId: '1031353003493', materialId: 'm0', style: '款式1', width: '', height: '', price: '', discount: '', reduction: '0', freightIn: '0', freightOut: '0', subsidy: '0', trimOption: 'gold', glueManual: '', shipping: '', rush: false, video: false, factoryNote: '' }
+    order: { linkId: '1031353003493', materialId: 'm0', style: '款式1', width: '', height: '', price: '', discount: '', reduction: '0', freightIn: '0', freightOut: '0', subsidy: '0', trimOption: 'gold', glueManual: '0', shipping: '', rush: false, video: false, factoryNote: '' }
   };
 }
 function normalizeState(s) {
@@ -467,7 +467,7 @@ function computeMetrics() {
   const wD = D(wStr), hD = D(hStr);
   const hasDim = wStr !== '' && hStr !== '' && wD.gt(0) && hD.gt(0);
   const area = hasDim ? wD.times(hD) : D(0);
-  const glueQty = (o.glueManual || '').trim() !== '' ? D(o.glueManual) : (hasDim ? area.div(D('3'), 12).ceil() : D(0));
+  const glueQty = D((o.glueManual || '').trim() !== '' ? o.glueManual : '0');
   const trimCost = o.trimOption === 'none' ? D(0) : D('2').times(D(state.globals.trimUnit || '5'));
   const glueCost = glueQty.times(D(state.globals.glueUnit || '5'));
   const matCost = hasDim ? D(area.times(D(mat.cost || '0')).toFixed(2)) : D(0);
@@ -514,7 +514,7 @@ function buildSegs(m) {
   if (ship) lines.push(ship);
   lines.push(outName, dimText(o.width) + ' * ' + dimText(o.height));
   const gifts = [];
-  if (o.trimOption !== 'none') gifts.push('送手' + (o.trimOption === 'black' ? '黑' : '金') + '边条 2 条');
+  if (o.trimOption !== 'none') gifts.push('送' + (o.trimOption === 'black' ? '黑色' : '金色') + '收边条 2 条');
   if (Number(m.glueQty) > 0) gifts.push(Number(m.glueQty) + '*胶水');
   if (gifts.length) lines.push(gifts.join('，'));
   const notes = [];
